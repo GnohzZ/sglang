@@ -890,6 +890,19 @@ class DeepseekV2MoE(nn.Module):
         input_ids_global: Optional[torch.Tensor] = None,
         skip_shared_experts: bool = False,
     ) -> torch.Tensor:
+        from sglang.srt.layers.moe.flashinfer_moe_ep import (
+            fi_moe_ep_overlay_enabled,
+            forward_fi_moe_ep,
+        )
+
+        if fi_moe_ep_overlay_enabled():
+            return forward_fi_moe_ep(
+                self,
+                hidden_states,
+                forward_batch,
+                input_ids_global=input_ids_global,
+            )
+
         from sglang.srt.layers.moe.mega_moe import forward_mega_moe, should_use_mega_moe
 
         if should_use_mega_moe(self, hidden_states):
